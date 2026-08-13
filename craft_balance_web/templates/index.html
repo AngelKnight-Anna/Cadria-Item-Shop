@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>天天吸喵 · 工艺配平器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #f5f0e8;
+            font-family: 'Segoe UI', '微软雅黑', sans-serif;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 28px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 24px;
+            color: #5e3a1c;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 13px;
+            font-weight: normal;
+            background: #f0e6d8;
+            padding: 2px 12px;
+            border-radius: 40px;
+            color: #8b5a2b;
+        }
+        .sub {
+            border-left: 4px solid #d4a373;
+            padding-left: 14px;
+            color: #7a5a3a;
+            margin: 8px 0 14px 0;
+            font-size: 14px;
+        }
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 12px;
+        }
+        .btn {
+            background: #8b5e3c;
+            border: none;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            padding: 8px 22px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn:hover {
+            background: #6e451f;
+            transform: scale(1.02);
+        }
+        .btn-green {
+            background: #2f6b2f;
+        }
+        .btn-green:hover {
+            background: #1e4f1e;
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== 分类标题 ===== */
+        .category-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #5e3a1c;
+            background: #ede3d6;
+            padding: 6px 16px;
+            border-radius: 30px;
+            margin: 12px 0 8px 0;
+            display: inline-block;
+        }
+        .category-title .count-badge {
+            font-weight: normal;
+            font-size: 13px;
+            color: #8b6a3c;
+            margin-left: 10px;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        /* ===== 工匠卡片（紧凑版） ===== */
+        .worker-item {
+            background: #fefcf9;
+            border: 2px solid #e8ddd0;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            transition: 0.15s;
+        }
+        .worker-item:hover {
+            border-color: #c9b49a;
+        }
+        .worker-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #8b5e3c;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .worker-item label {
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            flex: 1;
+            min-width: 60px;
+        }
+        .worker-item .badge {
+            font-size: 10px;
+            background: #e7dcc8;
+            padding: 1px 8px;
+            border-radius: 30px;
+            color: #5e3a1c;
+            white-space: nowrap;
+        }
+        .worker-item .lv-input {
+            width: 52px;              /* 放大 */
+            padding: 4px 6px;         /* 增加内边距 */
+            border: 1px solid #d4c4b0;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 14px;          /* 数字更大 */
+            flex-shrink: 0;
+            transition: 0.15s;
+        }
+        .worker-item .lv-input:focus {
+            outline: none;
+            border-color: #8b5e3c;
+        }
+        .worker-item .lv-input:disabled {
+            background: #eae5de;
+            color: #aaa;
+            cursor: not-allowed;
+            border-color: #ddd;
+        }
+        .worker-item .skills-hint {
+            font-size: 12px;          /* 调大 */
+            color: #a0856a;
+            width: 100%;
+            margin-left: 24px;
+        }
+
+        /* ===== 统计 ===== */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #fef9ef;
+            border-radius: 16px;
+            padding: 12px 18px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 4px 14px;
+            font-weight: 500;
+            font-size: 13px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .stat-card span {
+            color: #9b6a3c;
+            margin-right: 4px;
+        }
+
+        /* ===== 表格 ===== */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            min-width: 700px;
+        }
+        th {
+            background: #e7dcc8;
+            padding: 8px 5px;
+            font-weight: 600;
+            color: #4a2c12;
+            border-bottom: 2px solid #d4b48c;
+            text-align: center;
+            white-space: nowrap;
+            font-size: 11px;
+        }
+        td {
+            padding: 6px 5px;
+            border-bottom: 1px solid #f0e2d0;
+            text-align: center;
+            font-size: 11px;
+        }
+        .worker-name {
+            font-weight: bold;
+            background: #faf3e8;
+            text-align: left;
+            padding-left: 10px;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+        .craft-total {
+            font-weight: bold;
+            background: #f9efdf;
+        }
+        .success {
+            color: #2b7a3e;
+        }
+        .fail {
+            color: #c7254e;
+        }
+        .error-box {
+            background: #fde8e8;
+            border-radius: 14px;
+            padding: 14px 18px;
+            color: #8a2e2e;
+            border-left: 4px solid #c7254e;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 16px;
+            color: #876e4f;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .category-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .card {
+                padding: 14px 16px;
+            }
+            .worker-item {
+                padding: 6px 10px;
+            }
+            .worker-item label {
+                font-size: 12px;
+                min-width: 40px;
+            }
+            .worker-item .skills-hint {
+                font-size: 12px;
+                margin-left: 20px;
+            }
+            .worker-item .lv-input {
+                width: 44px;
+                font-size: 12px;
+            }
+            th,
+            td {
+                font-size: 12px;
+                padding: 6px 4px;
+            }
+        }
+        @media (max-width: 480px) {
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h1>🐱 天天吸喵 · 工艺配平器 <small>v1.0</small></h1>
+            <div class="sub">
+                ✨ 勾选你拥有的工匠 → 填写等级 → 一键配平 | 每项工艺自动均衡
+            </div>
+
+            <!-- 工匠列表（带分类） -->
+            <div id="workerList">
+                <!-- 由 JavaScript 动态渲染 -->
+            </div>
+
+            <div class="flex-row">
+                <button class="btn" id="btnSelectAll">✅ 全选</button>
+                <button class="btn" id="btnDeselectAll">❌ 全不选</button>
+                <button class="btn btn-green" id="btnSolve">⚙️ 开始配平</button>
+                <button class="btn btn-green" id="btnExport" style="display:none;">📎 导出Excel</button>
+            </div>
+        </div>
+
+        <!-- 结果区域 -->
+        <div id="resultArea" class="card">
+            <div style="text-align:center;padding:20px;color:#bbaa8a;font-size:14px;">
+                勾选工匠并点击「开始配平」
+            </div>
+        </div>
+
+        <div class="footer">
+            📌 工艺目标按顺序分配：符文 → 附魔 → 炼金 → 珠宝 → 镶嵌 → 裁缝 → 制皮 → 木工 → 武器 → 护甲 → 锻造
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. 全局数据
+        // ============================================================
+        let workers = [];
+        let crafts = [];
+        let typeConfig = {};
+        const CATEGORY_ORDER = ["氪金大师", "免费大师", "免费巧手", "免费普通"];
+
+        // ============================================================
+        // 2. 加载数据并渲染
+        // ============================================================
+        async function loadData() {
+            const resp = await fetch('/api/workers');
+            const data = await resp.json();
+            workers = data.workers;
+            crafts = data.crafts;
+            typeConfig = data.types;
+            renderWorkerList();
+        }
+
+        function renderWorkerList() {
+            const container = document.getElementById('workerList');
+            let html = '';
+
+            for (let cat of CATEGORY_ORDER) {
+                const catWorkers = workers.filter(w => w.type === cat);
+                if (catWorkers.length === 0) continue;
+
+                const catLabel = typeConfig[cat] ? typeConfig[cat].label : cat;
+
+                // 分类标题（先占位，稍后由 updateCounts 填充计数）
+                html += `
+                    <div class="category-title" data-category="${cat}">
+                        📂 ${catLabel}
+                        <span class="count-badge" id="count_${cat}">已勾选 0 个工匠</span>
+                    </div>
+                `;
+                html += `<div class="category-grid">`;
+
+                for (let w of catWorkers) {
+                    const config = typeConfig[w.type];
+                    const defaultLv = config ? config.default_level : 25;
+                    const skillsStr = w.skills.join('、');
+                    html += `
+                        <div class="worker-item" data-id="${w.id}" data-category="${cat}">
+                            <input type="checkbox" class="worker-check" id="chk_${w.id}" />
+                            <label for="chk_${w.id}">
+                                ${w.id}
+                                <span class="badge">${w.type}</span>
+                            </label>
+                            <input type="number" class="lv-input" 
+                                   value="${defaultLv}" min="1" max="99" 
+                                   data-id="${w.id}"
+                                   disabled />
+                            <div class="skills-hint">🛠 ${skillsStr}</div>
+                        </div>
+                    `;
+                }
+
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+
+            // ---------- 设置默认勾选 ----------
+            // 氪金大师：只勾卡洛琳
+            // 免费大师：全勾
+            // 免费巧手：全勾
+            // 免费普通：全不勾
+            const allChecks = container.querySelectorAll('.worker-check');
+            for (let chk of allChecks) {
+                const id = chk.id.replace('chk_', '');
+                const worker = workers.find(w => w.id === id);
+                if (!worker) continue;
+                const cat = worker.type;
+                if (cat === '氪金大师') {
+                    chk.checked = (id === '卡洛琳');
+                } else if (cat === '免费大师' || cat === '免费巧手') {
+                    chk.checked = true;
+                } else {
+                    chk.checked = false;
+                }
+            }
+
+            // ---------- 绑定事件：勾选 ↔ 等级框联动 ----------
+            const allItems = container.querySelectorAll('.worker-item');
+            for (let item of allItems) {
+                const chk = item.querySelector('.worker-check');
+                const lvInput = item.querySelector('.lv-input');
+                const workerId = chk.id.replace('chk_', '');
+                const worker = workers.find(w => w.id === workerId);
+                const defaultLv = worker ? (typeConfig[worker.type]?.default_level || 25) : 25;
+
+                // 初始状态：根据是否勾选决定等级框状态
+                if (chk.checked) {
+                    lvInput.disabled = false;
+                    lvInput.value = defaultLv;
+                } else {
+                    lvInput.disabled = true;
+                    lvInput.value = '';
+                }
+
+                // 勾选变化时联动
+                chk.addEventListener('change', function() {
+                    if (this.checked) {
+                        lvInput.disabled = false;
+                        lvInput.value = defaultLv;
+                    } else {
+                        lvInput.disabled = true;
+                        lvInput.value = '';
+                    }
+                    updateCategoryCounts(); // 更新分类计数
+                });
+            }
+
+            // 初始更新分类计数
+            updateCategoryCounts();
+        }
+
+        // ============================================================
+        // 3. 更新分类计数
+        // ============================================================
+        function updateCategoryCounts() {
+            for (let cat of CATEGORY_ORDER) {
+                const items = document.querySelectorAll(`.worker-item[data-category="${cat}"]`);
+                let checked = 0;
+                for (let item of items) {
+                    const chk = item.querySelector('.worker-check');
+                    if (chk && chk.checked) checked++;
+                }
+                const badge = document.getElementById(`count_${cat}`);
+                if (badge) {
+                    badge.textContent = `已勾选 ${checked} 个工匠`;
+                }
+            }
+        }
+
+        // ============================================================
+        // 4. 全选 / 全不选
+        // ============================================================
+        document.getElementById('btnSelectAll').addEventListener('click', function() {
+            const checks = document.querySelectorAll('.worker-check');
+            for (let chk of checks) {
+                chk.checked = true;
+                // 触发 change 事件，联动启用等级框
+                chk.dispatchEvent(new Event('change'));
+            }
+            updateCategoryCounts();
+        });
+
+        document.getElementById('btnDeselectAll').addEventListener('click', function() {
+            const checks = document.querySelectorAll('.worker-check');
+            for (let chk of checks) {
+                chk.checked = false;
+                chk.dispatchEvent(new Event('change'));
+            }
+            updateCategoryCounts();
+        });
+
+        // ============================================================
+        // 5. 配平计算
+        // ============================================================
+        document.getElementById('btnSolve').addEventListener('click', async function() {
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = '⏳ 计算中...';
+
+            const resultArea = document.getElementById('resultArea');
+
+            try {
+                const selections = [];
+                const items = document.querySelectorAll('.worker-item');
+                for (let item of items) {
+                    const chk = item.querySelector('.worker-check');
+                    if (!chk.checked) continue;
+                    const id = chk.id.replace('chk_', '');
+                    const lvInput = item.querySelector('.lv-input');
+                    const level = parseInt(lvInput.value) || 25;
+                    selections.push({ id, level });
+                }
+
+                if (selections.length === 0) {
+                    resultArea.innerHTML = `<div class="error-box">⚠️ 请至少勾选一个工匠</div>`;
+                    btn.disabled = false;
+                    btn.textContent = '⚙️ 开始配平';
+                    return;
+                }
+
+                const resp = await fetch('/api/solve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ selections })
+                });
+                const data = await resp.json();
+
+                if (!data.success) {
+                    resultArea.innerHTML = `<div class="error-box">❌ ${data.error || '配平失败'}</div>`;
+                    btn.disabled = false;
+                    btn.textContent = '⚙️ 开始配平';
+                    return;
+                }
+
+                renderResult(data, selections);
+                document.getElementById('btnExport').style.display = 'inline-block';
+
+            } catch (err) {
+                resultArea.innerHTML = `<div class="error-box">❌ 请求失败：${err.message}</div>`;
+            }
+
+            btn.disabled = false;
+            btn.textContent = '⚙️ 开始配平';
+        });
+
+        // ============================================================
+        // 6. 渲染结果
+        // ============================================================
+        function renderResult(data, selections) {
+            const container = document.getElementById('resultArea');
+            const { result, targets, actual_sums, total_points, avg, workers_detail } = data;
+
+            const typeCount = {};
+            for (let w of workers_detail) {
+                typeCount[w.type] = (typeCount[w.type] || 0) + 1;
+            }
+            const typeSummary = Object.entries(typeCount)
+                .map(([k, v]) => `${k}: ${v}人`)
+                .join(' | ');
+
+            const allPerfect = crafts.every(c => actual_sums[c] === targets[c]);
+
+            let tableHtml = `
+                <div class="stats">
+                    <div class="stat-card"><span>🧑‍🏭</span> 工匠总数: ${workers_detail.length}</div>
+                    <div class="stat-card"><span>📊</span> ${typeSummary}</div>
+                    <div class="stat-card"><span>🔢</span> 总点数: ${total_points}</div>
+                    <div class="stat-card"><span>📈</span> 平均: ${avg.toFixed(2)}</div>
+                    <div class="stat-card"><span>✅</span> ${allPerfect ? '完全精确 ✓' : '⚠️ 有偏差'}</div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>工匠</th>
+                                <th>类型</th>
+                                <th>等级</th>
+                                ${crafts.map(c => `<th>${c}</th>`).join('')}
+                                <th>实际总和</th>
+                                <th>应得</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            for (let w of workers_detail) {
+                const points = result[w.id] || {};
+                const rowSum = w.skills.reduce((s, skill) => s + (points[skill] || 0), 0);
+                const ok = rowSum === w.total_points;
+                tableHtml += `
+                    <tr>
+                        <td class="worker-name">${w.id}</td>
+                        <td><span class="badge">${w.type}</span></td>
+                        <td>${w.level}</td>
+                        ${crafts.map(c => `<td>${points[c] || 0}</td>`).join('')}
+                        <td style="${ok ? 'color:green;font-weight:bold' : 'color:red'}">${rowSum}</td>
+                        <td>${w.total_points}</td>
+                    </tr>
+                `;
+            }
+
+            tableHtml += `
+                <tr style="background:#f9efdf;font-weight:bold;">
+                    <td class="worker-name" style="background:#f9efdf;">🎯 目标值</td>
+                    <td colspan="2">—</td>
+                    ${crafts.map(c => `<td>${targets[c]}</td>`).join('')}
+                    <td colspan="2">${total_points}</td>
+                </tr>
+                <tr style="background:#f5f0e8;font-weight:bold;">
+                    <td class="worker-name" style="background:#f5f0e8;">✨ 实际总和</td>
+                    <td colspan="2">—</td>
+                    ${crafts.map(c => {
+                        const val = actual_sums[c];
+                        const ok = val === targets[c];
+                        return `<td class="craft-total ${ok ? 'success' : 'fail'}">${val} ${ok ? '✓' : '❌'}</td>`;
+                    }).join('')}
+                    <td colspan="2">${total_points}</td>
+                </tr>
+            `;
+
+            tableHtml += `</tbody></table></div>`;
+
+            if (!allPerfect) {
+                const diffs = crafts.filter(c => actual_sums[c] !== targets[c]);
+                tableHtml += `
+                    <div style="margin-top:14px;padding:10px 16px;background:#fff8e6;border-radius:10px;font-size:13px;color:#8a6a2e;">
+                        ⚠️ 以下工艺有偏差：${diffs.join('、')}。已按最优方式分配，建议调整工匠组合。
+                    </div>
+                `;
+            }
+
+            container.innerHTML = tableHtml;
+            window._lastResult = data;
+            window._lastSelections = selections;
+        }
+
+        // ============================================================
+        // 7. 导出 Excel (CSV)
+        // ============================================================
+        document.getElementById('btnExport').addEventListener('click', function() {
+            const data = window._lastResult;
+            if (!data) {
+                alert('请先配平再导出');
+                return;
+            }
+            const { result, targets, actual_sums, workers_detail, total_points } = data;
+
+            let rows = [
+                ['工匠', '类型', '等级', '应得总点', ...crafts, '实际总和']
+            ];
+
+            for (let w of workers_detail) {
+                const points = result[w.id] || {};
+                const rowSum = w.skills.reduce((s, skill) => s + (points[skill] || 0), 0);
+                const row = [w.id, w.type, w.level, w.total_points];
+                for (let c of crafts) {
+                    row.push(points[c] || 0);
+                }
+                row.push(rowSum);
+                rows.push(row);
+            }
+
+            const targetRow = ['目标值', '', '', ''];
+            for (let c of crafts) targetRow.push(targets[c]);
+            targetRow.push(total_points);
+            rows.push(targetRow);
+
+            const actualRow = ['实际总和', '', '', ''];
+            for (let c of crafts) actualRow.push(actual_sums[c]);
+            actualRow.push(total_points);
+            rows.push(actualRow);
+
+            const csv = rows.map(row => row.map(v => `"${v}"`).join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = '天天吸猫_配平方案.csv';
+            link.click();
+            URL.revokeObjectURL(blob);
+        });
+
+        // ============================================================
+        // 8. 初始化
+        // ============================================================
+        loadData();
+    </script>
+
+</body>
+</html>
